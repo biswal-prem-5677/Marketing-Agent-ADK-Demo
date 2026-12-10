@@ -31,3 +31,6 @@ Thumbs.db
 # Misc
 *.log
 .pytest_cache/
+
+# ADK local session data
+.adk/
