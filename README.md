@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/biswal-prem-5677/Marketing-Agent-ADK-Demo/main/assets/banner.svg" alt="Marketing Agent · ADK" width="100%"/></p>
+
 <div align="center">
 
 # 📣 Marketing Agent: Google ADK Demo
