@@ -21,10 +21,16 @@ Given a new product idea, this demo coordinates specialised agents to produce ma
 
 | Agent | Type | Role |
 | :-- | :-- | :-- |
-| `MarketingCampaignAssistant` | `SequentialAgent` | Orchestrates the campaign workflow |
-| `MarketResearcher` | `LlmAgent` + `google_search` | Researches audience, market size, competitors and trends, then writes a market-research summary |
+| `MarketingCampaignAssistant` | `SequentialAgent` | Runs the five stages below in order |
+| `MarketResearcher` | `LlmAgent` + `google_search` | Audience, market size, competitors and trends |
+| `MessagingStrategist` | `LlmAgent` | Positioning, value propositions, key messages, tone of voice |
+| `AdCopywriter` | `LlmAgent` | Three variants for each of social, search and email |
+| `VisualConceptDesigner` | `LlmAgent` | Three visual concepts with palettes and text-to-image prompts |
+| `CampaignBriefCompiler` | `LlmAgent` | Assembles the final campaign brief in Markdown |
 
-**Current status:** the research stage is implemented. The orchestrator is designed to be extended with messaging, ad-copy and visual-concept agents.
+Stages share data through ADK session state: each agent saves its result under an `output_key`, and later agents read it through `{placeholders}` in their instructions.
+
+**Status:** the full five-stage pipeline is implemented. Its wiring is covered by automated tests (stage order, unique output keys, and every placeholder being produced by an earlier stage). The quality of the generated text depends on the Gemini model and has not been benchmarked.
 
 ## Quick start
 
@@ -35,7 +41,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` and add your key (the file is git-ignored, never commit it):
 
 ```env
 GOOGLE_API_KEY=your_gemini_api_key
@@ -52,24 +58,31 @@ adk run marketing_campaign_agent      # terminal chat
 
 Then describe a product idea, for example: *"A solar-powered backpack for urban commuters."*
 
+## Run the tests
+
+```bash
+pytest
+```
+
+The tests need no network access or API key.
+
 ## Project structure
 
 ```text
 Marketing-Agent-ADK-Demo/
 ├── marketing_campaign_agent/
-│   ├── __init__.py
-│   ├── agent.py          # Agent definitions and root_agent
-│   └── instructions.py   # Prompts for each agent
+│   ├── agent.py          # Five agents and the SequentialAgent root
+│   └── instructions.py   # Prompts for each stage
+├── tests/test_pipeline.py
+├── .env.example
 ├── requirements.txt
 └── README.md
 ```
 
-## Roadmap
+## Notes
 
-- [ ] Messaging and positioning agent
-- [ ] Ad-copy agent
-- [ ] Visual-concept agent
-- [ ] Final campaign-brief assembly
+- `SequentialAgent` is marked deprecated in recent ADK releases in favour of `Workflow`. It still works today; migrating is the next maintenance step.
+- Keep API keys out of version control. Use `.env` locally and a secret manager when deploying.
 
 ## Author
 
